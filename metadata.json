@@ -1,0 +1,6 @@
+{
+  "name": "LocalLink",
+  "description": "Local Services & Appointment Booking Platform connecting Customers, Providers, and Super Admins.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

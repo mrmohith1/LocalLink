@@ -1,0 +1,120 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Pillar 4.1)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- REUSABLE SECURITY PRIMITIVES ---
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- VALIDATION BLUEPRINTS ---
+    function isValidUser(data) {
+      return data.id is string && data.id.size() <= 128
+          && data.name is string && data.name.size() <= 150
+          && data.email is string && data.email.size() <= 150
+          && data.role is string && (data.role == 'customer' || data.role == 'provider' || data.role == 'admin' || data.role == 'superadmin')
+          && data.createdDate is string;
+    }
+
+    function isValidCategory(data) {
+      return data.id is string && data.id.size() <= 128
+          && data.name is string && data.name.size() <= 100;
+    }
+
+    function isValidServiceProvider(data) {
+      return data.id is string && data.id.size() <= 128
+          && data.ownerUserId is string && data.ownerUserId.size() <= 128
+          && data.serviceName is string && data.serviceName.size() <= 150
+          && data.categoryId is string && data.categoryId.size() <= 128
+          && data.description is string && data.description.size() <= 2000
+          && data.address is string && data.address.size() <= 300
+          && data.city is string && data.city.size() <= 100
+          && data.phone is string && data.phone.size() <= 50
+          && data.email is string && data.email.size() <= 150
+          && data.workingHours is string && data.workingHours.size() <= 100
+          && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 2083))
+          && data.status is string && (data.status == 'Pending' || data.status == 'Approved' || data.status == 'Rejected' || data.status == 'Suspended')
+          && (!('rating' in data) || (data.rating is number));
+    }
+
+    function isValidAppointment(data) {
+      return data.id is string && data.id.size() <= 128
+          && data.userId is string && data.userId.size() <= 128
+          && data.providerId is string && data.providerId.size() <= 128
+          && data.appointmentDate is string && data.appointmentDate.size() <= 50
+          && data.timeSlot is string && data.timeSlot.size() <= 100
+          && data.status is string && (data.status == 'Pending' || data.status == 'Confirmed' || data.status == 'Rejected' || data.status == 'Completed' || data.status == 'Cancelled')
+          && (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000));
+    }
+
+    // Allow multiple properties in user data and optional fields, but ensure standard fields
+    function isValidReview(data) {
+      return data.id is string && data.id.size() <= 128
+          && data.userId is string && data.userId.size() <= 128
+          && data.providerId is string && data.providerId.size() <= 128
+          && data.rating is number && data.rating >= 1 && data.rating <= 5
+          && data.comment is string && data.comment.size() <= 2000
+          && data.createdDate is string && data.createdDate.size() <= 50;
+    }
+
+    // --- COLLECTION MATCH RULES ---
+
+    // 1. Users Collection
+    match /users/{userId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(userId) && isValidUser(incoming());
+      allow delete: if true;
+    }
+
+    // 2. Categories Collection
+    match /categories/{categoryId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(categoryId) && isValidCategory(incoming());
+      allow delete: if true;
+    }
+
+    // 3. Service Providers Collection
+    match /serviceProviders/{providerId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(providerId) && isValidServiceProvider(incoming());
+      allow delete: if true;
+    }
+
+    // 4. Appointments Collection
+    match /appointments/{appointmentId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(appointmentId) && isValidAppointment(incoming());
+      allow delete: if true;
+    }
+
+    // 5. Reviews Collection
+    match /reviews/{reviewId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(reviewId) && isValidReview(incoming());
+      allow delete: if true;
+    }
+
+    // 6. Activity Logs Collection
+    match /activityLogs/{logId} {
+      allow read, write: if true;
+    }
+
+    // 7. Settings Collection
+    match /settings/{docId} {
+      allow read, write: if true;
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Information about a user register on the LocalLink platform.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The unique identifier of the user." },
+        "name": { "type": "string", "description": "Display name of the user." },
+        "email": { "type": "string", "format": "email", "description": "Email address of the user." },
+        "passwordHash": { "type": "string", "description": "Standard demo authentication password hash." },
+        "role": { "type": "string", "enum": ["customer", "provider", "admin"], "description": "Specific authority and layout tier of the user." },
+        "createdDate": { "type": "string", "format": "date-time", "description": "Timestamp when the user account was registered." }
+      },
+      "required": ["id", "name", "email", "role", "createdDate"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Category list item for local service classification.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The database category identifier." },
+        "name": { "type": "string", "description": "The category display name." }
+      },
+      "required": ["id", "name"]
+    },
+    "ServiceProvider": {
+      "title": "ServiceProvider",
+      "description": "Business profile and contact details of a local service partner.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier of the provider profile." },
+        "ownerUserId": { "type": "string", "description": "The user ID of the provider owner/admin." },
+        "serviceName": { "type": "string", "description": "Commercial name of the business/service." },
+        "categoryId": { "type": "string", "description": "The service category mapping id." },
+        "description": { "type": "string", "description": "Description of services and treatments." },
+        "address": { "type": "string", "description": "Physical address of the provider office/facility." },
+        "city": { "type": "string", "description": "The city location of the business." },
+        "phone": { "type": "string", "description": "Main contact phone number." },
+        "email": { "type": "string", "format": "email", "description": "Main contact email of the provider." },
+        "workingHours": { "type": "string", "description": "Business working hours description." },
+        "imageUrl": { "type": "string", "description": "Web URL of the primary cover picture or logo." },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Rejected", "Suspended"], "description": "Approval and operational status." },
+        "rating": { "type": "number", "description": "Average user-generated review rating." }
+      },
+      "required": ["id", "ownerUserId", "serviceName", "categoryId", "address", "city", "phone", "email", "workingHours", "status"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "A booked service engagement between customer and service provider.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier of the appointment." },
+        "userId": { "type": "string", "description": "The customer user ID who booked the appointment." },
+        "providerId": { "type": "string", "description": "The service provider profile ID being booked." },
+        "appointmentDate": { "type": "string", "format": "date", "description": "Date of meeting in YYYY-MM-DD format." },
+        "timeSlot": { "type": "string", "description": "Selected session hour/slot." },
+        "status": { "type": "string", "enum": ["Pending", "Confirmed", "Rejected", "Completed", "Cancelled"], "description": "Current status of the appointment." },
+        "notes": { "type": "string", "description": "Optional user remarks/requests." }
+      },
+      "required": ["id", "userId", "providerId", "appointmentDate", "timeSlot", "status"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Rating and short comment review posted by a customer on a service provider profile.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier of the review." },
+        "userId": { "type": "string", "description": "The customer user ID posting the review." },
+        "providerId": { "type": "string", "description": "The service provider profile ID being rated." },
+        "rating": { "type": "integer", "description": "Numerical rating level from 1 to 5." },
+        "comment": { "type": "string", "description": "Review text text/content." },
+        "createdDate": { "type": "string", "format": "date-time", "description": "The date and time the review was posted." }
+      },
+      "required": ["id", "userId", "providerId", "rating", "comment", "createdDate"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "List of user accounts on the platform."
+    },
+    "/categories/{categoryId}": {
+      "schema": "Category",
+      "description": "Available service classifications."
+    },
+    "/serviceProviders/{providerId}": {
+      "schema": "ServiceProvider",
+      "description": "Service profile registrations of various local business partners."
+    },
+    "/appointments/{appointmentId}": {
+      "schema": "Appointment",
+      "description": "Customer reservations and bookings with service providers."
+    },
+    "/reviews/{reviewId}": {
+      "schema": "Review",
+      "description": "Reviews and feedback ratings on provider profiles."
+    }
+  }
+}
